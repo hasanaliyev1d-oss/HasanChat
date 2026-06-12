@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HasanChat</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg:#080B14; --s1:rgba(255,255,255,0.04); --s2:rgba(255,255,255,0.08);
+  --border:rgba(255,255,255,0.09); --a1:#7C3AED; --a2:#EC4899;
+  --text:#F1F5F9; --t2:#94A3B8; --t3:#475569;
+}
+body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); height:100vh; overflow:hidden; display:flex; flex-direction:column; }
+
+/* ══ OVERLAY MODAL ══ */
+.overlay { position:fixed; inset:0; z-index:300; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; }
+.overlay.hidden { display:none; }
+.modal { background:#111827; border:1px solid var(--border); border-radius:24px; padding:36px; width:460px; max-width:92vw; max-height:90vh; overflow-y:auto; }
+.modal::-webkit-scrollbar{width:0}
+.modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+.modal-title { font-size:20px; font-weight:700; }
+.close-btn { width:34px;height:34px; background:var(--s2); border:1px solid var(--border); border-radius:9px; color:var(--t2); font-size:18px; display:flex;align-items:center;justify-content:center; cursor:pointer; }
+.close-btn:hover { color:var(--text); }
+
+/* ══ AUTH ══ */
+#auth-overlay { background:var(--bg); background-image:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(124,58,237,0.22) 0%,transparent 70%); }
+.auth-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); backdrop-filter:blur(20px); border-radius:24px; padding:48px 40px; width:430px; max-width:90vw; }
+.auth-logo { display:flex;align-items:center;gap:12px; margin-bottom:32px; }
+.logo-icon { width:46px;height:46px; background:linear-gradient(135deg,var(--a1),var(--a2)); border-radius:13px; display:flex;align-items:center;justify-content:center; font-size:22px; }
+.logo-text { font-size:28px;font-weight:800;letter-spacing:-1px; }
+.logo-text span { background:linear-gradient(135deg,#A78BFA,#F472B6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.tab-switch { display:flex;gap:4px; background:rgba(255,255,255,0.05); border-radius:11px; padding:4px; margin-bottom:26px; }
+.tab-btn { flex:1;padding:10px; border:none;background:transparent; color:var(--t2);font-size:14px;font-weight:500; border-radius:8px;cursor:pointer;transition:all .2s; }
+.tab-btn.active { background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; }
+.form-group { margin-bottom:15px; }
+.form-label { font-size:12px;font-weight:500;color:var(--t2); margin-bottom:6px;display:block;letter-spacing:.3px; }
+.form-input { width:100%;padding:13px 16px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px; color:var(--text);font-size:14px;font-family:inherit; outline:none;transition:border-color .2s,background .2s; }
+.form-input:focus { border-color:var(--a1); background:rgba(124,58,237,0.08); }
+.form-input::placeholder { color:var(--t3); }
+.tag-hint { font-size:11px;color:var(--t3);margin-top:5px; }
+.tag-hint span { color:#A78BFA; }
+.btn-primary { width:100%;padding:14px; background:linear-gradient(135deg,var(--a1),var(--a2)); border:none;border-radius:12px; color:#fff;font-size:15px;font-weight:600; cursor:pointer;margin-top:8px; transition:opacity .2s,transform .1s; }
+.btn-primary:hover{opacity:.9}
+.btn-primary:active{transform:scale(.99)}
+.auth-title { font-size:22px;font-weight:600;margin-bottom:6px; }
+.auth-sub { font-size:14px;color:var(--t2);margin-bottom:28px; }
+
+/* ══ APP ══ */
+#app { display:none; height:100vh; flex-direction:row; }
+#app.visible { display:flex; }
+
+/* ══ SIDEBAR ══ */
+.sidebar { width:320px;min-width:270px; background:rgba(255,255,255,0.02); border-right:1px solid var(--border); display:flex;flex-direction:column; }
+.sidebar-header { padding:18px 18px 14px; border-bottom:1px solid var(--border); display:flex;align-items:center;justify-content:space-between; }
+.brand { display:flex;align-items:center;gap:10px; }
+.brand-icon { width:34px;height:34px; background:linear-gradient(135deg,var(--a1),var(--a2)); border-radius:9px; display:flex;align-items:center;justify-content:center;font-size:16px; }
+.brand-name { font-size:18px;font-weight:800;letter-spacing:-.3px; }
+.hdr-btns { display:flex;gap:6px; }
+.icon-btn { width:36px;height:36px; background:var(--s1); border:1px solid var(--border); border-radius:10px; color:var(--t2);font-size:15px; display:flex;align-items:center;justify-content:center; cursor:pointer;transition:all .2s; }
+.icon-btn:hover{background:var(--s2);color:var(--text)}
+.search-wrap { padding:12px 14px; }
+.search-box { display:flex;align-items:center;gap:9px; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px;padding:9px 13px; }
+.search-box input { background:transparent;border:none;color:var(--text);font-size:13px;font-family:inherit;outline:none;flex:1; }
+.search-box input::placeholder{color:var(--t3)}
+.sec-label { padding:6px 16px 4px; font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--t3);text-transform:uppercase; }
+.chat-list { flex:1;overflow-y:auto;padding:4px 8px; }
+.chat-list::-webkit-scrollbar{width:0}
+.chat-item { display:flex;align-items:center;gap:11px; padding:10px 11px;border-radius:14px; cursor:pointer;transition:all .15s; margin-bottom:2px;position:relative; }
+.chat-item:hover,.chat-item.active { background:rgba(255,255,255,0.06); }
+.chat-item.active::before { content:'';position:absolute;left:0;top:50%;transform:translateY(-50%); width:3px;height:60%;border-radius:2px; background:linear-gradient(var(--a1),var(--a2)); }
+.av { width:46px;height:46px;border-radius:50%; background:linear-gradient(135deg,var(--a1),var(--a2)); display:flex;align-items:center;justify-content:center; font-weight:700;font-size:15px;flex-shrink:0;color:#fff;position:relative; }
+.av-dot { position:absolute;bottom:1px;right:1px; width:11px;height:11px;border-radius:50%; background:#10B981;border:2px solid var(--bg); }
+.chat-info{flex:1;min-width:0}
+.chat-name{font-size:14px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-tag{font-size:11px;color:var(--a1)}
+.chat-prev{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.chat-time{font-size:11px;color:var(--t3)}
+.badge{width:20px;height:20px;border-radius:50%; background:linear-gradient(135deg,var(--a1),var(--a2)); display:flex;align-items:center;justify-content:center; font-size:10px;font-weight:700;color:#fff}
+.empty-list{padding:32px 16px;text-align:center;color:var(--t3);font-size:13px}
+.sidebar-footer{padding:13px 15px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.my-av{width:36px;height:36px;border-radius:50%; background:linear-gradient(135deg,var(--a1),var(--a2)); display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff}
+.my-info{flex:1}
+.my-name{font-size:13px;font-weight:600}
+.my-tag{font-size:11px;color:var(--a1)}
+.footer-btns{display:flex;gap:4px}
+
+/* ══ CHAT PANEL ══ */
+.chat-panel{flex:1;display:flex;flex-direction:column;background:var(--bg); background-image:radial-gradient(ellipse 60% 40% at 70% 80%,rgba(124,58,237,0.06) 0%,transparent 60%)}
+.chat-topbar{padding:13px 22px;border-bottom:1px solid var(--border); display:flex;align-items:center;gap:13px; background:rgba(255,255,255,0.02);backdrop-filter:blur(10px)}
+.topbar-av{width:40px;height:40px;border-radius:50%; background:linear-gradient(135deg,var(--a1),var(--a2)); display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff}
+.topbar-info{flex:1}
+.topbar-name{font-size:16px;font-weight:600}
+.topbar-tag{font-size:12px;color:var(--a1)}
+.topbar-btns{display:flex;gap:7px}
+.messages-area{flex:1;overflow-y:auto;padding:22px 26px;display:flex;flex-direction:column;gap:5px}
+.messages-area::-webkit-scrollbar{width:5px}
+.messages-area::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:10px}
+.date-sep{text-align:center;margin:14px 0 8px;font-size:11px;color:var(--t3);display:flex;align-items:center;gap:10px}
+.date-sep::before,.date-sep::after{content:'';flex:1;height:1px;background:var(--border)}
+.msg-row{display:flex;align-items:flex-end;gap:8px;margin-bottom:2px}
+.msg-row.sent{justify-content:flex-end}
+.msg-row.recv{justify-content:flex-start}
+.msg-av{width:27px;height:27px;border-radius:50%; background:linear-gradient(135deg,#0891B2,#06B6D4); display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.bubble{max-width:66%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.5;word-break:break-word}
+.bubble.sent{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-bottom-right-radius:4px}
+.bubble.recv{background:rgba(255,255,255,0.07);border:1px solid var(--border);color:var(--text);border-bottom-left-radius:4px}
+.btime{font-size:10px;margin-top:4px;opacity:.7;display:flex;align-items:center;justify-content:flex-end;gap:3px}
+.bubble.recv .btime{justify-content:flex-start}
+.ck{font-size:11px;color:#93C5FD}
+.file-bub{display:flex;align-items:center;gap:11px; background:rgba(255,255,255,0.1);border-radius:11px;padding:9px 12px;max-width:270px}
+.file-ico{width:36px;height:36px;border-radius:8px;background:rgba(124,58,237,0.3);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.file-nm{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-sz{font-size:11px;color:var(--t2)}
+.img-bub{max-width:250px;border-radius:13px;overflow:hidden;border:1px solid rgba(255,255,255,0.1)}
+.img-bub img{width:100%;display:block}
+.vid-bub{max-width:270px;border-radius:13px;overflow:hidden;border:1px solid rgba(255,255,255,0.1)}
+.vid-bub video{width:100%;display:block;max-height:190px;object-fit:cover}
+.input-bar{padding:15px 18px;border-top:1px solid var(--border); background:rgba(255,255,255,0.02);display:flex;align-items:flex-end;gap:9px}
+.att-btn{width:42px;height:42px;border-radius:12px;background:var(--s1);border:1px solid var(--border); color:var(--t2);font-size:19px;display:flex;align-items:center;justify-content:center; cursor:pointer;transition:all .2s;flex-shrink:0;position:relative}
+.att-btn:hover{background:var(--s2);color:var(--text)}
+.att-menu{position:absolute;bottom:50px;left:0; background:#1A1F2E;border:1px solid var(--border); border-radius:15px;padding:7px;min-width:155px; box-shadow:0 8px 32px rgba(0,0,0,.5); display:none;flex-direction:column;gap:2px;z-index:50}
+.att-menu.open{display:flex}
+.att-opt{display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:9px;cursor:pointer;transition:background .15s;font-size:13px;font-weight:500}
+.att-opt:hover{background:rgba(255,255,255,0.07)}
+.att-ico{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.msg-area{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:15px; padding:11px 15px;color:var(--text);font-size:14px;font-family:inherit; resize:none;outline:none;max-height:120px;min-height:42px;line-height:1.5;transition:border-color .2s}
+.msg-area:focus{border-color:rgba(124,58,237,.5)}
+.msg-area::placeholder{color:var(--t3)}
+.send-btn{width:42px;height:42px;border-radius:12px; background:linear-gradient(135deg,var(--a1),var(--a2)); border:none;color:#fff;font-size:17px; display:flex;align-items:center;justify-content:center; cursor:pointer;transition:opacity .2s,transform .1s;flex-shrink:0}
+.send-btn:hover{opacity:.9}
+.send-btn:active{transform:scale(.95)}
+.empty-chat{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--t2)}
+.empty-ico{width:78px;height:78px; background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(236,72,153,.18)); border:1px solid rgba(124,58,237,.3);border-radius:22px; display:flex;align-items:center;justify-content:center;font-size:34px}
+.empty-chat h3{font-size:18px;font-weight:600;color:var(--text)}
+.empty-chat p{font-size:14px;text-align:center;max-width:230px;line-height:1.6}
+
+/* ══ SETTINGS PANEL ══ */
+.settings-section{margin-bottom:26px}
+.settings-section-title{font-size:12px;font-weight:600;letter-spacing:.8px;color:var(--t3);text-transform:uppercase;margin-bottom:12px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px; background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
+.setting-label{font-size:14px;font-weight:500}
+.setting-sub{font-size:12px;color:var(--t2);margin-top:2px}
+.toggle{width:42px;height:24px;border-radius:12px;background:var(--t3);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:linear-gradient(135deg,var(--a1),var(--a2))}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}
+.toggle.on::after{left:21px}
+.profile-card{display:flex;align-items:center;gap:14px;padding:18px; background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:14px;margin-bottom:20px}
+.profile-av-big{width:58px;height:58px;border-radius:50%; background:linear-gradient(135deg,var(--a1),var(--a2)); display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;color:#fff}
+.profile-details{flex:1}
+.profile-name{font-size:17px;font-weight:700}
+.profile-tag-row{font-size:13px;color:var(--a1);margin-top:3px}
+.profile-email{font-size:12px;color:var(--t2);margin-top:2px}
+.btn-sec{padding:11px 18px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-weight:500;cursor:pointer;transition:background .2s;width:100%;margin-bottom:8px;text-align:left}
+.btn-sec:hover{background:rgba(255,255,255,0.1)}
+.btn-danger{background:rgba(236,72,153,0.1);border-color:rgba(236,72,153,0.3);color:#F472B6}
+.btn-danger:hover{background:rgba(236,72,153,0.2)}
+
+/* ══ SEARCH USER PANEL ══ */
+.user-result{display:flex;align-items:center;gap:12px;padding:12px 14px; background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:13px;margin-top:10px}
+.user-result .av{width:42px;height:42px;font-size:14px}
+.ur-info{flex:1}
+.ur-name{font-size:14px;font-weight:600}
+.ur-tag{font-size:12px;color:var(--a1)}
+.btn-add{padding:8px 16px; background:linear-gradient(135deg,var(--a1),var(--a2)); border:none;border-radius:9px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-add:disabled{opacity:.5;cursor:default}
+
+/* ══ TOAST ══ */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%); background:rgba(30,35,50,.96);border:1px solid var(--border); backdrop-filter:blur(12px);border-radius:12px;padding:11px 20px; font-size:13px;color:var(--text);display:none;z-index:500; box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.toast.show{display:block;animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+#file-input{display:none}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH ══ -->
+<div class="overlay" id="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">💬</div>
+      <div class="logo-text">Hasan<span>Chat</span></div>
+    </div>
+    <div class="tab-switch">
+      <button class="tab-btn active" onclick="switchTab('login')">Giriş</button>
+      <button class="tab-btn" onclick="switchTab('register')">Qeydiyyat</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="auth-title">Xoş gəldiniz 👋</div>
+      <div class="auth-sub">E-mail ilə daxil olun</div>
+      <div class="form-group">
+        <label class="form-label">E-mail</label>
+        <input class="form-input" id="l-email" type="email" placeholder="siz@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Şifrə</label>
+        <input class="form-input" id="l-pass" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Daxil ol →</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none">
+      <div class="auth-title">Hesab yarat ✨</div>
+      <div class="auth-sub">Pulsuz qeydiyyatdan keçin</div>
+      <div class="form-group">
+        <label class="form-label">Ad Soyad</label>
+        <input class="form-input" id="r-name" type="text" placeholder="Adınız">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Taq Ad <span style="color:var(--a1)">(@tag)</span></label>
+        <input class="form-input" id="r-tag" type="text" placeholder="@adınız" oninput="formatTag(this)">
+        <div class="tag-hint">Taq ad yalnız <span>bir dəfə</span> seçilir. Dostlar sizi bu adla tapacaq.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">E-mail</label>
+        <input class="form-input" id="r-email" type="email" placeholder="siz@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Şifrə</label>
+        <input class="form-input" id="r-pass" type="password" placeholder="Min. 6 simvol">
+      </div>
+      <button class="btn-primary" onclick="doRegister()">Hesab yarat →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SETTINGS MODAL ══ -->
+<div class="overlay hidden" id="settings-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Parametrlər</div>
+      <div class="close-btn" onclick="closeSettings()">✕</div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-av-big" id="s-av">?</div>
+      <div class="profile-details">
+        <div class="profile-name" id="s-name">—</div>
+        <div class="profile-tag-row" id="s-tag">@—</div>
+        <div class="profile-email" id="s-email">—</div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Görünüş</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Bildirişlər</div>
+          <div class="setting-sub">Yeni mesaj bildirişi</div>
+        </div>
+        <div class="toggle on" id="tgl-notif" onclick="toggleSetting('notif',this)"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Səs</div>
+          <div class="setting-sub">Mesaj gəldikdə səs çıxarsın</div>
+        </div>
+        <div class="toggle on" id="tgl-sound" onclick="toggleSetting('sound',this)"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Online statusu göstər</div>
+          <div class="setting-sub">Digərləri sizi görə bilər</div>
+        </div>
+        <div class="toggle on" id="tgl-online" onclick="toggleSetting('online',this)"></div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Hesab</div>
+      <div class="form-group">
+        <label class="form-label">Adı dəyiş</label>
+        <input class="form-input" id="s-new-name" placeholder="Yeni adınız">
+      </div>
+      <button class="btn-sec" onclick="changeName()">💾 Adı yadda saxla</button>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Haqqında</div>
+      <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:4px">
+        <div class="setting-label">HasanChat v2.0</div>
+        <div class="setting-sub">Bütün məlumatlar lokal saxlanılır</div>
+      </div>
+    </div>
+
